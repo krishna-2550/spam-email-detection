@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign Up | Cybershield AI Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <main class="auth-shell">
+      <section class="auth-card">
+        <h1>Create account</h1>
+        <p>Start using your personal Cybershield dashboard.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+          <p class="flash flash--{{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <form method="POST" class="form auth-form">
+          <label class="field">
+            <span class="field__label">Full name</span>
+            <input type="text" name="name" required />
+          </label>
+          <label class="field">
+            <span class="field__label">Email</span>
+            <input type="email" name="email" required />
+          </label>
+          <label class="field">
+            <span class="field__label">Password (min 6 chars)</span>
+            <input type="password" name="password" minlength="6" required />
+          </label>
+          <button class="btn btn--primary" type="submit">Create account</button>
+        </form>
+        <p class="auth-note">
+          Already registered? <a href="/login">Login here</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

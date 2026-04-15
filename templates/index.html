@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cybershield AI Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <div class="app">
+      <nav class="topbar">
+        <div class="topbar__brand">Cybershield <span>AI</span> Detection</div>
+        <div class="topbar__user">
+          <span>{{ user.name }} ({{ user.email }})</span>
+          <form method="POST" action="/logout">
+            <button class="btn btn--ghost btn--small" type="submit">Logout</button>
+          </form>
+        </div>
+      </nav>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <section class="flash-wrap">
+        {% for category, message in messages %}
+        <p class="flash flash--{{ category }}">{{ message }}</p>
+        {% endfor %}
+      </section>
+      {% endif %} {% endwith %}
+
+      <header class="hero">
+        <div class="hero__badge">
+          <span class="hero__dot" aria-hidden="true"></span>
+          Authenticated dashboard
+        </div>
+        <h1 class="hero__title">Cybershield <span>AI</span> Detection</h1>
+        <p class="hero__subtitle">
+          Analyze suspicious emails with ML scanning plus a real-time security
+          chatbot assistant.
+        </p>
+      </header>
+
+      <section class="stats" aria-label="Scan statistics">
+        <article class="stat-card stat-card--total">
+          <span class="stat-card__icon" aria-hidden="true">◈</span>
+          <div>
+            <p class="stat-card__label">Total scans</p>
+            <p class="stat-card__value" id="stat-total">{{ stats.total_scans }}</p>
+          </div>
+        </article>
+        <article class="stat-card stat-card--spam">
+          <span class="stat-card__icon" aria-hidden="true">⚠</span>
+          <div>
+            <p class="stat-card__label">Spam detected</p>
+            <p class="stat-card__value" id="stat-spam">{{ stats.total_spam }}</p>
+          </div>
+        </article>
+        <article class="stat-card stat-card--safe">
+          <span class="stat-card__icon" aria-hidden="true">✓</span>
+          <div>
+            <p class="stat-card__label">Safe messages</p>
+            <p class="stat-card__value" id="stat-safe">{{ stats.total_safe }}</p>
+          </div>
+        </article>
+      </section>
+
+      <main class="layout">
+        <section class="panel">
+          <div class="panel__head">
+            <h2>Threat scan</h2>
+            <p>Fill one or more fields and run scan.</p>
+          </div>
+
+          <form id="scan-form" class="form">
+            <div class="form__grid">
+              <label class="field">
+                <span class="field__label">Email / User ID</span>
+                <input type="text" name="email_id" id="email_id" />
+              </label>
+              <label class="field">
+                <span class="field__label">Sender email</span>
+                <input type="email" name="sender_email" id="sender_email" />
+              </label>
+              <label class="field field--full">
+                <span class="field__label">Subject line</span>
+                <input type="text" name="subject" id="subject" />
+              </label>
+              <label class="field field--full">
+                <span class="field__label">Message body</span>
+                <textarea name="message" id="message" rows="4"></textarea>
+              </label>
+              <label class="field field--full">
+                <span class="field__label">Link / URL</span>
+                <input type="url" name="url" id="url" />
+              </label>
+            </div>
+            <div class="form__actions">
+              <button type="submit" class="btn btn--primary">Run AI scan</button>
+              <button type="button" class="btn btn--ghost" id="btn-clear">Clear</button>
+            </div>
+          </form>
+
+          <div id="result-panel" class="result-panel hidden" role="status">
+            <div class="result-panel__verdict" id="verdict-box">
+              <span class="result-panel__tag" id="verdict-tag">Verdict</span>
+              <p class="result-panel__title" id="verdict-title">-</p>
+              <p class="result-panel__hint" id="verdict-hint"></p>
+            </div>
+            <div class="breakdown">
+              <h3 class="breakdown__title">Per-field analysis</h3>
+              <ul class="breakdown__list" id="breakdown-list"></ul>
+            </div>
+          </div>
+          <p id="error-msg" class="error-msg hidden" role="alert"></p>
+        </section>
+
+        <aside class="side">
+          <section class="panel panel--compact">
+            <h3 class="mini-title">Recent scans</h3>
+            <ul class="recent-list">
+              {% for item in recent_scans %}
+              <li>
+                <span
+                  class="badge badge--{{ 'spam' if item.overall_result == 'spam' else 'safe' }}"
+                  >{{ item.overall_result|upper }}</span
+                >
+                <span class="recent-subject"
+                  >{{ item.subject if item.subject else "(No subject)" }}</span
+                >
+              </li>
+              {% else %}
+              <li class="recent-empty">No scans yet.</li>
+              {% endfor %}
+            </ul>
+          </section>
+
+          <section class="panel panel--compact chat">
+            <h3 class="mini-title">Cybershield Chatbot</h3>
+            <div id="chat-box" class="chat__box">
+              <div class="chat__msg chat__msg--bot">
+                Ask me about phishing, suspicious links, sender checks, or safe
+                email habits.
+              </div>
+            </div>
+            <form id="chat-form" class="chat__form">
+              <input
+                id="chat-input"
+                class="chat__input"
+                type="text"
+                placeholder="Ask a security question..."
+              />
+              <button class="btn btn--primary btn--small" type="submit">Send</button>
+            </form>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+      const form = document.getElementById("scan-form");
+      const resultPanel = document.getElementById("result-panel");
+      const verdictBox = document.getElementById("verdict-box");
+      const verdictTag = document.getElementById("verdict-tag");
+      const verdictTitle = document.getElementById("verdict-title");
+      const verdictHint = document.getElementById("verdict-hint");
+      const breakdownList = document.getElementById("breakdown-list");
+      const errorMsg = document.getElementById("error-msg");
+      const btnClear = document.getElementById("btn-clear");
+
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      const chatBox = document.getElementById("chat-box");
+
+      function setStats(s) {
+        document.getElementById("stat-total").textContent = s.total_scans ?? 0;
+        document.getElementById("stat-spam").textContent = s.total_spam ?? 0;
+        document.getElementById("stat-safe").textContent = s.total_safe ?? 0;
+      }
+
+      btnClear.addEventListener("click", () => {
+        form.reset();
+        resultPanel.classList.add("hidden");
+        errorMsg.classList.add("hidden");
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        errorMsg.classList.add("hidden");
+        resultPanel.classList.add("hidden");
+        const fd = new FormData(form);
+        fetch("/predict", { method: "POST", body: fd })
+          .then(async (res) => {
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Request failed");
+            return data;
+          })
+          .then((data) => {
+            setStats(data.stats);
+            const isSpam = (data.overall || "").toLowerCase() === "spam";
+            verdictBox.classList.toggle("result-panel__verdict--spam", isSpam);
+            verdictBox.classList.toggle("result-panel__verdict--safe", !isSpam);
+            verdictTag.textContent = isSpam ? "Threat" : "Safe";
+            verdictTitle.textContent = isSpam
+              ? "Likely spam or risky content"
+              : "Safe message - looks legitimate";
+            verdictHint.textContent = isSpam
+              ? "Do not click unknown links before verification."
+              : "Still validate sender and links before sharing data.";
+
+            breakdownList.innerHTML = "";
+            Object.values(data.breakdown || {}).forEach((item) => {
+              const li = document.createElement("li");
+              li.className =
+                "breakdown__item breakdown__item--" +
+                (item.result === "spam" ? "spam" : "safe");
+              li.innerHTML =
+                '<span class="breakdown__field">' +
+                esc(item.label) +
+                '</span><span class="breakdown__preview">' +
+                esc(item.preview) +
+                '</span><span class="breakdown__badge">' +
+                (item.result === "spam" ? "Spam" : "Safe") +
+                "</span>";
+              breakdownList.appendChild(li);
+            });
+            resultPanel.classList.remove("hidden");
+          })
+          .catch((err) => {
+            errorMsg.textContent = err.message || "Something went wrong.";
+            errorMsg.classList.remove("hidden");
+          });
+      });
+
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const msg = chatInput.value.trim();
+        if (!msg) return;
+        addChat(msg, "user");
+        chatInput.value = "";
+        fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg }),
+        })
+          .then(async (res) => {
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Chat failed");
+            return data;
+          })
+          .then((data) => {
+            addChat(data.reply, "bot");
+          })
+          .catch(() => {
+            addChat("Chat service is unavailable. Try again.", "bot");
+          });
+      });
+
+      function addChat(text, role) {
+        const div = document.createElement("div");
+        div.className = "chat__msg chat__msg--" + role;
+        div.textContent = text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      function esc(s) {
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      }
+    </script>
+  </body>
+</html>

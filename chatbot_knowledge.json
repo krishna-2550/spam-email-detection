@@ -1,0 +1,37 @@
+[
+  {
+    "intent": "phishing_check",
+    "keywords": ["phishing", "fake", "impersonation", "spoof", "urgent", "verify account"],
+    "reply": "Possible phishing signs are urgency, account verification pressure, and mismatched sender domain. Do not click links before confirming sender identity."
+  },
+  {
+    "intent": "suspicious_link",
+    "keywords": ["link", "url", "click", "short", "bitly", "tinyurl", "domain"],
+    "reply": "Before opening a link, hover to inspect domain, watch for misspellings, and avoid shortened URLs from unknown senders."
+  },
+  {
+    "intent": "sender_validation",
+    "keywords": ["sender", "email", "from", "domain", "id", "address"],
+    "reply": "Check if the sender domain matches the claimed company, and watch for extra letters or unusual country domains."
+  },
+  {
+    "intent": "password_safety",
+    "keywords": ["password", "otp", "code", "2fa", "login", "reset"],
+    "reply": "Never share passwords or OTP codes by email/chat. Enable 2FA and reset credentials immediately if you suspect compromise."
+  },
+  {
+    "intent": "attachments",
+    "keywords": ["attachment", "file", "invoice", "pdf", "doc", "macro", "zip"],
+    "reply": "Treat unexpected attachments carefully, especially .zip, .exe, or macro-enabled documents. Verify with sender before opening."
+  },
+  {
+    "intent": "safe_message",
+    "keywords": ["safe", "ham", "legit", "normal", "not spam"],
+    "reply": "A message is likely safe when sender is known, tone is consistent, and there is no pressure to click links or share secrets."
+  },
+  {
+    "intent": "project_help",
+    "keywords": ["project", "demo", "college", "submission", "presentation"],
+    "reply": "For your college demo, show login flow, run 2 spam + 2 safe scans, then explain dashboard counts and chatbot guidance."
+  }
+]
